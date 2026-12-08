@@ -179,6 +179,10 @@ test("Fenster lassen sich per Shortcut und Schaltfläche fokussieren", async ({
   await editor.focus();
   await page.keyboard.press("Space");
   await page.keyboard.press("|");
+  await expect(
+    page.getByRole("button", { name: "Nächste Übung", exact: true }),
+  ).toBeFocused();
+  await editor.focus();
   await page.keyboard.press("Control+l");
   await expect(
     page.getByRole("region", { name: "Zweites Übungsfenster" }),
@@ -194,12 +198,18 @@ test("Fenster lassen sich per Shortcut und Schaltfläche fokussieren", async ({
 });
 test("Hash-Navigation und Browser-Zurück", async ({ page }) => {
   await page.goto("/");
+  await page.keyboard.press("Tab");
+  await expect(
+    page.getByRole("link", { name: "Zum Hauptinhalt" }),
+  ).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("main")).toBeFocused();
   await page.getByRole("button", { name: "Mit Vim loslegen" }).click();
   await expect(
     page.getByRole("heading", { name: "Ein Modus für jede Aufgabe" }),
   ).toBeVisible();
   await page
-    .getByRole("button", { name: "Nachschlagewerk", exact: true })
+    .getByRole("link", { name: "Nachschlagewerk", exact: true })
     .click();
   await expect(
     page.getByRole("heading", { name: "Wissen zum Nachschlagen." }),
@@ -231,14 +241,14 @@ test("Ansichten visuell prüfen und ohne Konsolenfehler laden", async ({
     fullPage: true,
   });
   await page
-    .getByRole("button", { name: "Nachschlagewerk", exact: true })
+    .getByRole("link", { name: "Nachschlagewerk", exact: true })
     .click();
   await expect(
     page.getByRole("textbox", { name: "Nachschlagewerk durchsuchen" }),
   ).toBeVisible();
   await page.screenshot({ path: testInfo.outputPath("reference.png") });
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.getByRole("button", { name: "Übersicht", exact: true }).click();
+  await page.getByRole("link", { name: "Übersicht", exact: true }).click();
   await page.screenshot({
     path: testInfo.outputPath("mobile.png"),
     fullPage: true,
@@ -289,7 +299,7 @@ test("Erste Lektion: Hallo im Normal-Modus zeigt Erfolg und führt zur nächsten
 }) => {
   await page.goto("/#course/modes");
   const editor = page.getByRole("textbox", { name: "Vim-Übungseditor" });
-  await editor.focus();
+  await expect(editor).toBeFocused();
   for (const key of ["S", "H", "a", "l", "l", "o"])
     await page.keyboard.press(key);
   await expect(editor.locator(".cm-line")).toHaveText(["Hallo"]);
@@ -302,12 +312,14 @@ test("Erste Lektion: Hallo im Normal-Modus zeigt Erfolg und führt zur nächsten
   await expect(
     page.getByText("Geschafft. Gut gemacht!", { exact: true }),
   ).toBeVisible();
-  await page
-    .getByRole("button", { name: "Nächste Übung", exact: true })
-    .click();
+  await expect(
+    page.getByRole("button", { name: "Nächste Übung", exact: true }),
+  ).toBeFocused();
+  await page.keyboard.press("Enter");
   await expect(
     page.getByRole("heading", { name: "Am Ende einfügen", exact: true }),
   ).toBeVisible();
+  await expect(editor).toBeFocused();
 });
 
 test("Falscher Text gibt Feedback; Korrektur löst die Aufgabe", async ({

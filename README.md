@@ -28,7 +28,7 @@ npm run preview
 - **Freies Üben:** Vim-Editing und die unterstützten LazyVim-Simulationen ausprobieren.
 - **Einstellungen:** Editor-Schriftgröße ändern oder den Lernfortschritt zurücksetzen.
 
-Klicke in den Editor, bevor du Shortcuts eingibst. `i` startet den Insert-Modus, `Esc` führt zurück. Die Statuszeile zeigt Modus und Cursorposition. Nach erfolgreicher Prüfung entscheidest du selbst, wann du weitergehst. Zurücksetzen startet die Übung erneut; abgeschlossene Lektionen bleiben im Fortschritt erhalten.
+Beim Start einer Lektion ist der Editor direkt fokussiert. `i` startet den Insert-Modus, `Esc` führt zurück. Die Statuszeile zeigt Modus und Cursorposition. Nach erfolgreicher Prüfung gelangst du mit `Enter` zur nächsten Übung. Zurücksetzen startet die Übung erneut; abgeschlossene Lektionen bleiben im Fortschritt erhalten.
 
 Der Trainer ist für einen Desktop-Browser mit physischer Tastatur gedacht. Kurs und Nachschlagewerk sind auch auf schmalen Bildschirmen nutzbar. Buchstabentasten werden anhand des eingegebenen Zeichens verarbeitet und funktionieren mit deutschem oder englischem Layout. Browserreservierte Shortcuts können vom Browser abgefangen werden: Die Toolbar bietet Undo, Redo und Speichern; Fenster lassen sich auch über Schaltflächen fokussieren.
 

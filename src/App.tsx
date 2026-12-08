@@ -116,6 +116,16 @@ export default function App() {
     ) || nextLesson;
   return (
     <div className="app-shell">
+      <a
+        className="skip-link"
+        href="#main-content"
+        onClick={(event) => {
+          event.preventDefault();
+          document.getElementById("main-content")?.focus();
+        }}
+      >
+        Zum Hauptinhalt
+      </a>
       <aside className="sidebar">
         <a
           className="brand"
@@ -143,17 +153,28 @@ export default function App() {
               { id: "playground", label: "Freies Üben", icon: Code2 },
             ] as const
           ).map(({ id, label, icon: Icon }) => (
-            <button
+            <a
               key={id}
+              href={id === "course" ? `#course/${lessonId}` : `#${id}`}
+              aria-current={page === id ? "page" : undefined}
               className={page === id ? "nav-item active" : "nav-item"}
-              onClick={() =>
-                id === "course" ? openLesson(lessonId) : navigate(id)
-              }
+              onClick={(event) => {
+                if (
+                  event.metaKey ||
+                  event.ctrlKey ||
+                  event.shiftKey ||
+                  event.altKey
+                )
+                  return;
+                event.preventDefault();
+                if (id === "course") openLesson(lessonId);
+                else navigate(id);
+              }}
             >
-              <Icon size={18} />
+              <Icon size={18} aria-hidden="true" />
               {label}
               {page === id && <span className="nav-active-dot" />}
-            </button>
+            </a>
           ))}
         </nav>
         <div className="sidebar-course">
@@ -237,7 +258,7 @@ export default function App() {
             </button>
           </div>
         </header>
-        <main>
+        <main id="main-content" tabIndex={-1}>
           {settings && (
             <section className="settings-panel">
               <h2>Dein Lernraum, deine Einstellungen</h2>

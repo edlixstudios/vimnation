@@ -11,11 +11,9 @@ import {
   highlightActiveLine,
   highlightActiveLineGutter,
 } from "@codemirror/view";
-import {
-  syntaxHighlighting,
-  defaultHighlightStyle,
-} from "@codemirror/language";
+import { HighlightStyle, syntaxHighlighting } from "@codemirror/language";
 import { javascript } from "@codemirror/lang-javascript";
+import { tags } from "@lezer/highlight";
 import { vim, Vim, getCM } from "@replit/codemirror-vim";
 import {
   RotateCcw,
@@ -58,40 +56,69 @@ Vim.defineEx("x", "x", (cm) => {
 });
 const editorTheme = EditorView.theme(
   {
-    "&": { backgroundColor: "#15191c", color: "#c7d1d9", height: "100%" },
+    "&": {
+      backgroundColor: "var(--panel)",
+      color: "var(--text)",
+      height: "100%",
+    },
+    "&.cm-focused": {
+      outline: "1px solid var(--accent)",
+      outlineOffset: "-1px",
+    },
     ".cm-content": {
       fontFamily: '"SFMono-Regular", Consolas, "Liberation Mono", monospace',
       padding: "24px 0",
-      caretColor: "#b1dd8b",
+      caretColor: "var(--rosewater)",
     },
     ".cm-line": { padding: "0 22px" },
     ".cm-scroller": { overflow: "auto", lineHeight: "1.9" },
     ".cm-gutters": {
-      backgroundColor: "#15191c",
-      color: "#68747b",
+      backgroundColor: "var(--panel)",
+      color: "var(--muted)",
       border: "none",
       minWidth: "48px",
     },
-    ".cm-activeLine,.cm-activeLineGutter": { backgroundColor: "#ffffff05" },
-    ".cm-cursor": { borderLeftColor: "#b1dd8b" },
-    ".cm-fat-cursor": { background: "#b1dd8b", color: "#131917" },
-    "&.cm-focused .cm-selectionBackground, .cm-selectionBackground": {
-      backgroundColor: "#adc8b433",
+    ".cm-activeLine, .cm-activeLineGutter": {
+      backgroundColor: "color-mix(in srgb, var(--surface) 60%, var(--panel))",
     },
+    ".cm-activeLineGutter": { color: "var(--accent)" },
+    ".cm-cursor": { borderLeftColor: "var(--rosewater)" },
+    "&.cm-focused .cm-fat-cursor": {
+      background: "var(--rosewater)",
+      color: "var(--crust) !important",
+    },
+    "&:not(.cm-focused) .cm-vimCursorLayer .cm-fat-cursor": {
+      outlineColor: "var(--rosewater)",
+    },
+    "&.cm-focused .cm-selectionBackground, .cm-selectionBackground": {
+      backgroundColor: "var(--surface-hover)",
+    },
+    ".cm-searchMatch": { backgroundColor: "var(--surface-hover)" },
     ".cm-panels": {
-      backgroundColor: "#1e2428",
-      color: "#c7d1d9",
-      borderColor: "#30393e",
+      backgroundColor: "var(--mantle)",
+      color: "var(--text)",
+      borderColor: "var(--surface)",
     },
     ".cm-panels input": {
-      background: "#14191c",
-      color: "#e5e8eb",
-      border: "1px solid #46534a",
+      background: "var(--crust)",
+      color: "var(--text)",
+      border: "1px solid var(--border-strong)",
       fontFamily: "monospace",
     },
+    ".cm-panels input:focus-visible": { outline: "2px solid var(--accent)" },
   },
   { dark: true },
 );
+const editorHighlighting = HighlightStyle.define([
+  { tag: tags.comment, color: "var(--muted)", fontStyle: "italic" },
+  { tag: tags.keyword, color: "var(--mauve)" },
+  { tag: tags.string, color: "var(--green)" },
+  { tag: [tags.number, tags.bool, tags.null], color: "var(--peach)" },
+  { tag: [tags.typeName, tags.className], color: "var(--yellow)" },
+  { tag: tags.function(tags.variableName), color: "var(--blue)" },
+  { tag: tags.propertyName, color: "var(--accent)" },
+  { tag: tags.operator, color: "var(--teal)" },
+]);
 
 export default function Trainer({
   lesson,
@@ -286,7 +313,7 @@ export default function Trainer({
           lineNumbers(),
           highlightActiveLine(),
           highlightActiveLineGutter(),
-          syntaxHighlighting(defaultHighlightStyle),
+          syntaxHighlighting(editorHighlighting),
           javascript({ typescript: true }),
           editorTheme,
           EditorView.contentAttributes.of({ "aria-label": "Vim-Übungseditor" }),
@@ -453,6 +480,7 @@ export default function Trainer({
       later();
     };
     v.dom.addEventListener("keydown", listener, true);
+    if (!free) v.focus();
     emit();
     return () => {
       for (const timer of timers.current) clearTimeout(timer);
@@ -619,16 +647,15 @@ export default function Trainer({
               <strong>Geschafft. Gut gemacht!</strong>
               <p>Die Aufgabe ist abgeschlossen.</p>
             </div>
-            <button className="primary" onClick={onNext}>
+            <button className="primary" onClick={onNext} autoFocus>
               {nextLabel} <ArrowRight size={17} />
             </button>
           </div>
         )}
         <div className="editor-toolbar">
-          <span>
-            <FileCode2 size={15} />
+          <span className="editor-file" translate="no">
+            <FileCode2 size={15} aria-hidden="true" />
             {filename}
-            <span className="file-dot" />
           </span>
           <div>
             <button
@@ -768,7 +795,7 @@ export default function Trainer({
             </div>
           )}
         </div>
-        <div className="editor-status">
+        <div className="editor-status" translate="no">
           <span className={`mode mode-${mode.toLowerCase()}`}>{mode}</span>
           <span>{lesson.lazy || free ? "LazyVim Trainer" : "Vim Trainer"}</span>
           <span className="cursor-position" aria-label="Cursorposition">
@@ -782,7 +809,11 @@ export default function Trainer({
             {keys.length ? (
               keys.map((k, i) => <kbd key={`${i}-${k}`}>{k}</kbd>)
             ) : (
-              <span className="muted">Klicke in den Editor und leg los.</span>
+              <span className="muted">
+                {free
+                  ? "Klicke in den Editor und leg los."
+                  : "Noch keine Eingaben."}
+              </span>
             )}
           </div>
         </div>
