@@ -1,3 +1,5 @@
+import { diagnosticExample } from "./simulation";
+
 export type Snapshot = {
   text: string;
   cursor: number;
@@ -507,7 +509,7 @@ export const lessons: Lesson[] = [
     "`]d` geht zur nächsten Diagnose, `[d` zur vorherigen. `Space c d` zeigt die Diagnose der Zeile.",
     "Nach einer Änderung meldet der Sprachserver mehrere Probleme. Mit Diagnosesprüngen gehst du die betroffenen Stellen der Reihe nach durch, ohne die Datei nach Markierungen abzusuchen.",
     "Springe zur vorbereiteten Diagnose.",
-    "const value = 42;\nconsole.log(missing);",
+    diagnosticExample.text,
     A("diagnostic"),
     ["]", "d"],
     "Lies die Meldung am Fehler, bevor du den Code änderst.",

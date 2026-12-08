@@ -30,6 +30,23 @@ for (const lesson of lessons) {
     );
   });
 }
+test("Die Diagnose markiert den Fehler vor dem ersten Sprung", async ({
+  page,
+}) => {
+  await page.goto("/#course/diagnostics");
+  const editor = page.getByRole("textbox", { name: "Vim-Übungseditor" });
+  const marker = editor.locator(".cm-diagnostic-error");
+  await expect(marker).toHaveText("missing");
+  await expect(marker).toHaveCSS("text-decoration-style", "wavy");
+  await expect(editor).toBeFocused();
+  await page.keyboard.press("]");
+  await page.keyboard.press("d");
+  await expect(page.getByLabel("Cursorposition")).toHaveText("Ln 2, Col 13");
+  await expect(
+    page.getByRole("status").filter({ hasText: "nicht definiert" }),
+  ).toBeVisible();
+});
+
 test("Fortschritt bleibt nach Neuladen erhalten", async ({ page }) => {
   await page.goto("/#course/delete");
   await page.getByRole("textbox", { name: "Vim-Übungseditor" }).focus();

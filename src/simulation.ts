@@ -7,6 +7,11 @@ export const files: Record<string, string> = {
   "keymaps.lua":
     '-- lua/config/keymaps.lua\n-- Eigene Mappings ergänzen die LazyVim-Defaults.\nvim.keymap.set("n", "<leader>hw", "<cmd>echo \'Hallo\'<cr>")',
 };
+export const diagnosticExample = {
+  text: "const value = 42;\nconsole.log(missing);",
+  symbol: "missing",
+  message: "„missing“ ist nicht definiert.",
+};
 export type SimCommand =
   | "files"
   | "config"

@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from "react";
-import { EditorState } from "@codemirror/state";
+import { EditorState, Text } from "@codemirror/state";
 import {
   history as editorHistory,
   undoDepth,
   redoDepth,
 } from "@codemirror/commands";
 import {
+  Decoration,
   EditorView,
   lineNumbers,
   highlightActiveLine,
@@ -31,6 +32,7 @@ import { isComplete, type Lesson, type Snapshot } from "./course";
 import { KeyText, KeySequence } from "./KeyboardKeys";
 import { formatChord } from "./keys";
 import {
+  diagnosticExample,
   files,
   filterFiles,
   searchProject,
@@ -95,6 +97,11 @@ const editorTheme = EditorView.theme(
       backgroundColor: "var(--surface-hover)",
     },
     ".cm-searchMatch": { backgroundColor: "var(--surface-hover)" },
+    ".cm-diagnostic-error": {
+      textDecoration: "underline wavy var(--red)",
+      textDecorationThickness: "2px",
+      textUnderlineOffset: "3px",
+    },
     ".cm-panels": {
       backgroundColor: "var(--mantle)",
       color: "var(--text)",
@@ -120,6 +127,19 @@ const editorHighlighting = HighlightStyle.define([
   { tag: tags.propertyName, color: "var(--accent)" },
   { tag: tags.operator, color: "var(--teal)" },
 ]);
+const diagnosticDocument = Text.of(diagnosticExample.text.split("\n"));
+const diagnosticStart = diagnosticExample.text.indexOf(
+  diagnosticExample.symbol,
+);
+const diagnosticMark = Decoration.set([
+  Decoration.mark({
+    class: "cm-diagnostic-error",
+    attributes: { title: diagnosticExample.message },
+  }).range(diagnosticStart, diagnosticStart + diagnosticExample.symbol.length),
+]);
+const exampleDiagnostics = EditorView.decorations.compute(["doc"], (state) =>
+  state.doc.eq(diagnosticDocument) ? diagnosticMark : Decoration.none,
+);
 
 export default function Trainer({
   lesson,
@@ -251,10 +271,17 @@ export default function Trainer({
     }
     if (command === "diagnostic") {
       const v = view.current;
-      if (v && v.state.doc.lines > 1)
-        v.dispatch({ selection: { anchor: v.state.doc.line(2).from } });
+      if (!v?.state.doc.eq(diagnosticDocument)) {
+        setMessage("Für diesen Text ist keine Diagnose vorbereitet.");
+        return;
+      }
+      v.dispatch({
+        selection: { anchor: diagnosticStart },
+        scrollIntoView: true,
+      });
       action("diagnostic");
-      setMessage("Zeile 2: „missing“ ist nicht definiert. · Simulation");
+      const { number } = diagnosticDocument.lineAt(diagnosticStart);
+      setMessage(`Zeile ${number}: ${diagnosticExample.message} · Simulation`);
       return;
     }
     if (command === "format") {
@@ -317,6 +344,7 @@ export default function Trainer({
           syntaxHighlighting(editorHighlighting),
           javascript({ typescript: true }),
           editorTheme,
+          exampleDiagnostics,
           EditorView.contentAttributes.of({ "aria-label": "Vim-Übungseditor" }),
           EditorView.updateListener.of((update) => {
             if (update.docChanged) changed.current = true;
