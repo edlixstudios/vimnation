@@ -11,6 +11,16 @@ const namedKeys = new Set([
   "ArrowLeft",
   "ArrowRight",
 ]);
+const isMacOS =
+  typeof navigator !== "undefined" &&
+  navigator.platform.startsWith("Mac") &&
+  navigator.maxTouchPoints === 0;
+const macModifierSymbols = new Map([
+  ["Ctrl", "⌃"],
+  ["Alt", "⌥"],
+  ["Shift", "⇧"],
+  ["Meta", "⌘"],
+]);
 
 /** Explicit key notation in course prose; regular prose is never inferred as a shortcut. */
 export function parseKeyNotation(notation: string): string[] {
@@ -37,6 +47,16 @@ export function keyParts(key: string): string[] {
   return parts.length > 1
     ? parts.map((part) => (/^[a-z]$/.test(part) ? part.toUpperCase() : part))
     : parts;
+}
+
+export function keycapLabel(part: string): string {
+  return isMacOS ? (macModifierSymbols.get(part) ?? part) : part;
+}
+
+export function formatChord(key: string): string {
+  return keyParts(key)
+    .map(keycapLabel)
+    .join(isMacOS ? "" : "+");
 }
 
 export function splitKeyText(

@@ -29,6 +29,7 @@ import {
 } from "lucide-react";
 import { isComplete, type Lesson, type Snapshot } from "./course";
 import { KeyText, KeySequence } from "./KeyboardKeys";
+import { formatChord } from "./keys";
 import {
   files,
   filterFiles,
@@ -237,7 +238,7 @@ export default function Trainer({
       setSplit(command === "split" ? "right" : "below");
       action("split");
       setMessage(
-        "Fenster geteilt · Ctrl+h/k zum Editor, Ctrl+j/l zur zweiten Ansicht. Alternativ die Fenster-Schaltflächen nutzen.",
+        `Fenster geteilt · ${formatChord("Ctrl+h")} oder ${formatChord("Ctrl+k")} zum Editor, ${formatChord("Ctrl+j")} oder ${formatChord("Ctrl+l")} zur zweiten Ansicht. Alternativ die Fenster-Schaltflächen nutzen.`,
       );
       return;
     }
@@ -569,6 +570,15 @@ export default function Trainer({
           <p>
             <KeyText text={lesson.intro} />
           </p>
+          <section
+            className="lesson-use-case"
+            aria-labelledby="lesson-use-case"
+          >
+            <h3 id="lesson-use-case">Im Alltag</h3>
+            <p>
+              <KeyText text={lesson.useCase} />
+            </p>
+          </section>
           <div className="task">
             <span className="task-label">
               <MousePointer2 size={15} /> DEINE AUFGABE
@@ -666,7 +676,7 @@ export default function Trainer({
               <Undo2 size={15} />
             </button>
             <button
-              title="Redo (Ctrl+r) · Browseralternative"
+              title={`Redo (${formatChord("Ctrl+r")}) · Browseralternative`}
               aria-label="Redo"
               onClick={() => keyCommand("<C-r>")}
             >
@@ -674,7 +684,7 @@ export default function Trainer({
             </button>
             <button
               aria-label="Übungsdatei speichern"
-              title="Speichern (Ctrl+s / :w)"
+              title={`Speichern (${formatChord("Ctrl+s")} / :w)`}
               onClick={() => {
                 const cm = view.current && getCM(view.current);
                 if (cm) sessions.get(cm)?.save();
@@ -807,7 +817,11 @@ export default function Trainer({
           <span>TASTENEINGABEN</span>
           <div>
             {keys.length ? (
-              keys.map((k, i) => <kbd key={`${i}-${k}`}>{k}</kbd>)
+              keys.map((k, i) => (
+                <kbd key={`${i}-${k}`}>
+                  {k.startsWith("Control+") ? formatChord(k) : k}
+                </kbd>
+              ))
             ) : (
               <span className="muted">
                 {free

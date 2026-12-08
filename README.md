@@ -73,9 +73,9 @@ Die Tests führen den vorgesehenen Lösungsweg jeder Lektion über echte Tastene
 
 ## Inhalte erweitern
 
-`src/course.ts` definiert Kapitel, stabile Lektionen-IDs, Ausgangstext und Cursor, Lernziel, Hinweise, Lösungsweg und Quelle. Ziele prüfen Text, Cursor oder ausgeführte Aktionen. Text- und Cursoraufgaben verlangen wieder den Normal-Modus. `src/simulation.ts` enthält das Beispielprojekt und die unterstützten LazyVim-Befehle. `src/Trainer.tsx` verbindet den Editor mit Aufgabenprüfung und Simulationen.
+`src/course.ts` definiert Kapitel, stabile Lektionen-IDs, Praxisbeispiele, Ausgangstext und Cursor, Lernziel, Hinweise, Lösungsweg und Quelle. Ziele prüfen Text, Cursor oder ausgeführte Aktionen. Text- und Cursoraufgaben verlangen wieder den Normal-Modus. `src/simulation.ts` enthält das Beispielprojekt und die unterstützten LazyVim-Befehle. `src/Trainer.tsx` verbindet den Editor mit Aufgabenprüfung und Simulationen.
 
-Tasten in Erklärungen, Aufgaben und Tipps werden explizit mit Backticks ausgezeichnet, zum Beispiel `` `ciw` `` oder `` `Space f f` ``. `src/KeyboardKeys.tsx` stellt sie als Keycaps dar: Pfeile bedeuten nacheinander, Pluszeichen gleichzeitig. Großbuchstaben zeigen zusätzlich Shift. Hinweise und Lösungen verwenden die strukturierte `keys`-Liste; die Auszeichnung verändert keine Übungsdaten oder Tasteneingaben.
+Tasten in Erklärungen, Aufgaben und Tipps werden explizit mit Backticks ausgezeichnet, zum Beispiel `` `ciw` `` oder `` `Space f f` ``. `src/KeyboardKeys.tsx` stellt sie als Keycaps dar: Pfeile bedeuten nacheinander, Pluszeichen gleichzeitig. Großbuchstaben zeigen zusätzlich Shift. Auf macOS erscheint `Ctrl` als `⌃` (Control) und `Shift` als `⇧`. Hinweise und Lösungen verwenden die strukturierte `keys`-Liste; die Auszeichnung verändert keine Übungsdaten oder Tasteneingaben.
 
 Quellen, geprüft am **12.10.2026**:
 

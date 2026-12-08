@@ -1,5 +1,5 @@
 import { Fragment } from "react";
-import { keyParts, parseKeyNotation, splitKeyText } from "./keys";
+import { keycapLabel, keyParts, parseKeyNotation, splitKeyText } from "./keys";
 
 export function KeyboardKey({ value }: { value: string }) {
   const parts = keyParts(value);
@@ -25,7 +25,7 @@ export function KeyboardKey({ value }: { value: string }) {
             {part === "Space" && <span className="key-symbol">␣</span>}
             {part === "Esc" && <span className="key-symbol">⎋</span>}
             {part === "Enter" && <span className="key-symbol">↵</span>}
-            {part}
+            {keycapLabel(part)}
           </kbd>
         </Fragment>
       ))}

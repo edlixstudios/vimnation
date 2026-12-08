@@ -774,6 +774,19 @@ select {
   font-size: 13px;
   line-height: 1.9;
 }
+.lesson-use-case {
+  border-left: 2px solid var(--accent);
+  padding-left: 14px;
+}
+.lesson-use-case h3 {
+  color: var(--accent);
+  font-size: 13px;
+  margin-bottom: 5px;
+}
+.lesson-use-case p {
+  font-size: 13px;
+  margin-bottom: 0;
+}
 .task {
   margin-top: 24px;
   padding: 20px;

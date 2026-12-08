@@ -3,6 +3,9 @@ import { lessons } from "../src/course";
 for (const lesson of lessons) {
   test(`Lösungsweg: ${lesson.id}`, async ({ page }) => {
     await page.goto(`/#course/${lesson.id}`);
+    await expect(page.getByRole("region", { name: "Im Alltag" })).toContainText(
+      lesson.useCase.split("`")[0].trim(),
+    );
     const editor = page.getByRole("textbox", { name: "Vim-Übungseditor" });
     await expect(editor).toBeVisible();
     await editor.focus();
@@ -349,6 +352,9 @@ test("Falscher Text gibt Feedback; Korrektur löst die Aufgabe", async ({
 test("Erklärungen und Lösungen stellen Tasten als Keycaps dar", async ({
   page,
 }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "platform", { value: "Win32" });
+  });
   await page.goto("/#course/modes");
   const copy = page.locator(".lesson-copy");
   await expect(copy.locator("kbd").filter({ hasText: /^i$/ })).toBeVisible();
@@ -377,7 +383,7 @@ test("Erklärungen und Lösungen stellen Tasten als Keycaps dar", async ({
       .locator(".lesson-copy")
       .getByRole("group", { name: "Ctrl + R gleichzeitig", exact: true })
       .first(),
-  ).toBeVisible();
+  ).toContainText("Ctrl+R");
   await page
     .getByRole("combobox", { name: "Lektion auswählen" })
     .selectOption("files");
@@ -389,4 +395,30 @@ test("Erklärungen und Lösungen stellen Tasten als Keycaps dar", async ({
         exact: true,
       }),
   ).toBeVisible();
+});
+
+test("macOS zeigt Control als ⌃ und Redo funktioniert mit Control+R", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "platform", { value: "MacIntel" });
+  });
+  await page.goto("/#course/redo");
+  await expect(
+    page
+      .getByRole("group", { name: "Ctrl + R gleichzeitig", exact: true })
+      .first(),
+  ).toContainText("⌃+R");
+  await expect(
+    page.getByRole("button", { name: "Redo", exact: true }),
+  ).toHaveAttribute("title", "Redo (⌃R) · Browseralternative");
+  const editor = page.getByRole("textbox", { name: "Vim-Übungseditor" });
+  await expect(editor).toBeFocused();
+  for (const key of ["x", "u", "Control+r"]) await page.keyboard.press(key);
+  await expect(
+    page.locator(".key-history").getByText("⌃R", { exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Nächste Übung" }),
+  ).toBeFocused();
 });
