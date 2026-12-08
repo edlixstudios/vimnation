@@ -1826,7 +1826,7 @@ select {
     inset 0 1px 0 #ffffff0c;
   color: var(--text);
   font:
-    12px/1.4 "SFMono-Regular",
+    0.8125rem/1.4 "SFMono-Regular",
     Consolas,
     monospace;
 }
@@ -1834,12 +1834,13 @@ select {
   min-width: 65px;
 }
 .key-symbol {
-  font-size: 13px;
+  font: 700 1.125rem/1 system-ui, sans-serif;
   color: var(--accent);
 }
 .key-arrow,
 .key-plus {
-  font-size: 11px;
+  font-size: 0.875rem;
+  font-weight: 600;
   color: var(--muted);
   user-select: none;
 }
@@ -1851,9 +1852,8 @@ select {
 }
 .inline-keys .keycap {
   min-width: 23px;
-  min-height: 24px;
+  min-height: 26px;
   padding: 2px 6px;
-  font-size: 11px;
 }
 .inline-keys .keycap-wide {
   min-width: 60px;
@@ -1868,9 +1868,6 @@ select {
   margin: 0 0 12px;
   font-size: 11px;
 }
-.reference-keys .keycap {
-  font-size: 11px;
-}
 .reference-keys .key-sequence {
   gap: 5px;
 }
@@ -1883,7 +1880,6 @@ select {
   }
   .keycap {
     min-width: 25px;
-    font-size: 11px;
   }
   .inline-keys .keycap {
     min-width: 21px;

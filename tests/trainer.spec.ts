@@ -422,3 +422,21 @@ test("macOS zeigt Control als ⌃ und Redo funktioniert mit Control+R", async ({
     page.getByRole("button", { name: "Nächste Übung" }),
   ).toBeFocused();
 });
+
+test("macOS-Tastensymbole bleiben auf schmalen Bildschirmen lesbar", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "platform", { value: "MacIntel" });
+  });
+  await page.goto("/#course/append");
+  const shortcut = page.getByRole("group", {
+    name: "Shift + A gleichzeitig",
+    exact: true,
+  });
+  await expect(shortcut.getByText("⇧", { exact: true }).first()).toHaveCSS(
+    "font-size",
+    "18px",
+  );
+});

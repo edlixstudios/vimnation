@@ -11,24 +11,31 @@ export function KeyboardKey({ value }: { value: string }) {
         parts.length > 1 ? `${parts.join(" + ")} gleichzeitig` : parts[0]
       }
     >
-      {parts.map((part, index) => (
-        <Fragment key={index}>
-          {index > 0 && (
-            <span className="key-plus" aria-hidden="true">
-              +
-            </span>
-          )}
-          <kbd
-            className={`keycap ${part === "Space" ? "keycap-wide" : ""}`}
-            aria-hidden="true"
-          >
-            {part === "Space" && <span className="key-symbol">␣</span>}
-            {part === "Esc" && <span className="key-symbol">⎋</span>}
-            {part === "Enter" && <span className="key-symbol">↵</span>}
-            {keycapLabel(part)}
-          </kbd>
-        </Fragment>
-      ))}
+      {parts.map((part, index) => {
+        const label = keycapLabel(part);
+        return (
+          <Fragment key={index}>
+            {index > 0 && (
+              <span className="key-plus" aria-hidden="true">
+                +
+              </span>
+            )}
+            <kbd
+              className={`keycap ${part === "Space" ? "keycap-wide" : ""}`}
+              aria-hidden="true"
+            >
+              {part === "Space" && <span className="key-symbol">␣</span>}
+              {part === "Esc" && <span className="key-symbol">⎋</span>}
+              {part === "Enter" && <span className="key-symbol">↵</span>}
+              {label === part ? (
+                label
+              ) : (
+                <span className="key-symbol">{label}</span>
+              )}
+            </kbd>
+          </Fragment>
+        );
+      })}
     </span>
   );
 }
